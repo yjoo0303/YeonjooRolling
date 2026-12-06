@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <!-- 한글 폰트: KoPub 돋움체 (Light 300 / Medium 500 / Bold 700) -->
+    <link href="https://cdn.jsdelivr.net/gh/fonts-archive/KoPubDotum/KoPubDotum.css" rel="stylesheet">
     
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
@@ -28,7 +30,9 @@
         body {
             background-color: #000; 
             color: var(--text-color);
-            font-family: 'Inter', -apple-system, sans-serif;
+            font-family: 'Inter', 'KoPub Dotum', -apple-system, sans-serif;
+            font-synthesis-weight: none; /* 한글 폰트에 가짜 굵기가 생기지 않게 */
+            word-break: keep-all; /* 한글이 단어 중간에서 줄바꿈되지 않게 */
             overflow: hidden;
             height: 100vh;
             display: flex;
@@ -61,10 +65,10 @@
 
         .main-title {
             position: absolute;
-            top: 15.5%; 
+            top: 22.5%; 
             left: 3.5%;
-            font-family: 'Oswald', Impact, sans-serif;
-            font-size: 13.5cqw; 
+            font-family: 'Oswald', 'KoPub Dotum', Impact, sans-serif;
+            font-size: 10.5cqw; 
             font-weight: 700;
             line-height: 0.9;
             color: white;
@@ -103,7 +107,8 @@
         header {
             position: absolute;
             top: calc(21.2% + 12.8cqw * 1.8 + 14px); 
-            left: calc(3.5% + 0.12cqw);
+            /* ROLLING의 R 세로획에 맞춤. 10.5cqw = 67줄 제목 크기 (제목 크기를 바꾸면 이 숫자도 같이 바꾸기) */
+            left: calc(3.5% + 10.5cqw * 0.06);
             width: auto;
             padding: 0;
             display: flex;
@@ -118,7 +123,7 @@
             position: relative;
             top: auto;
             right: auto;
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 1.2rem;
             font-weight: 700;
             letter-spacing: 3px;
@@ -128,6 +133,11 @@
             text-transform: uppercase;
             padding-bottom: 4px;
             line-height: 1;
+        }
+
+        /* 한국어일 때 '소개' 버튼: 한글은 영문보다 넓어 보여서 자간만 살짝 줄임 */
+        .about-btn.lang-ko {
+            letter-spacing: 2px;
         }
 
         .about-btn::after {
@@ -152,7 +162,7 @@
             display: flex;
             gap: 10px;
             pointer-events: auto;
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 1rem;
             font-weight: 700;
             letter-spacing: 1px;
@@ -202,7 +212,7 @@
         }
 
         .close-about-btn {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 1.2rem;
             font-weight: 700;
             letter-spacing: 2px;
@@ -243,7 +253,7 @@
 
         /* Resume Typography */
         .resume-section-title {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 2.5rem;
             color: var(--accent-red);
             text-transform: uppercase;
@@ -260,11 +270,13 @@
             display: flex;
             justify-content: space-between;
             align-items: baseline;
+            flex-wrap: wrap; /* 좁은 화면에서는 날짜가 제목 아래로 내려감 */
+            gap: 2px 16px;
             margin-bottom: 5px;
         }
 
         .resume-item-title {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 1.2rem;
             font-weight: 700;
             color: white;
@@ -274,11 +286,12 @@
         .resume-item-date {
             font-size: 0.8rem;
             color: #777;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'KoPub Dotum', sans-serif;
+            white-space: nowrap;
         }
 
         .resume-item-subtitle {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'KoPub Dotum', sans-serif;
             font-style: normal;
             font-weight: 700;
             font-size: 0.95rem;
@@ -307,7 +320,7 @@
         }
 
         .about-name {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 5cqw;
             line-height: 0.9;
             text-transform: uppercase;
@@ -315,7 +328,7 @@
         }
 
         .about-position {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'KoPub Dotum', sans-serif;
             font-size: 1.1rem;
             font-weight: 700;
             font-style: normal;
@@ -323,6 +336,30 @@
             margin-top: 10px;
             letter-spacing: 0.5px;
         }
+
+        /* About 이력: 선택한 언어 블록만 표시 (EN 기본, body.lang-ko 일 때 KO) */
+        [data-lang="ko"] { display: none; }
+        body.lang-ko [data-lang="ko"] { display: block; }
+        body.lang-ko [data-lang="en"] { display: none; }
+
+        /* ===== 한글(KO)일 때만 적용되는 행간 =====
+           한글은 영문보다 글자 높이가 커서 같은 행간이면 답답해 보여서 따로 넓힘.
+           숫자를 키우면 줄 사이가 넓어지고, 줄이면 좁아져요. */
+        body.lang-ko .detail-title {                               /* 상세 페이지 제목 */
+            line-height: 1.4;      /* 행간 (EN 1.0) */
+            letter-spacing: 0;     /* 자간 (EN -1px: 한글은 글자끼리 붙어 보여서 0으로) */
+            font-size: 3.4rem;     /* 크기 (EN 4rem: 한글 볼드는 같은 크기에서 더 커 보여서 줄임) */
+            margin-bottom: 28px;   /* 제목과 아래 롤(연출, 각본…) 사이 간격 (EN 20px) */
+        }
+        body.lang-ko .detail-desc         { line-height: 2.0; }   /* 상세 페이지 설명 (EN 1.8) */
+        body.lang-ko .resume-section-title { line-height: 1.35; } /* 학력, 경력 사항 등 섹션 제목 */
+        body.lang-ko .resume-item-title   { line-height: 1.5; }   /* 이력 항목 제목 */
+        body.lang-ko .resume-item-subtitle { line-height: 1.7; }  /* 이력 항목 부제 */
+        body.lang-ko .resume-item-desc    { line-height: 1.9; }   /* 이력 항목 설명 목록 (EN 1.6) */
+        body.lang-ko .about-position      { line-height: 1.7; }   /* 소개 상단 직함 */
+        body.lang-ko .about-work-title    { line-height: 1.5; }   /* 워크 아카이브 카드 제목 */
+        body.lang-ko .about-work-desc     { line-height: 1.75; }  /* 워크 아카이브 카드 설명 (EN 1.4) */
+        body.lang-ko #sec-work-desc       { line-height: 1.8; }   /* 워크 아카이브 안내 문구 */
 
         /* --- 🎬 NEW WORK GRID IN ABOUT --- */
         .about-work-grid {
@@ -354,14 +391,14 @@
         }
 
         .about-work-num {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 0.8rem;
             color: var(--accent-red);
             margin-bottom: 5px;
         }
 
         .about-work-title {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 1.1rem;
             font-weight: 700;
             color: white;
@@ -478,7 +515,7 @@
             position: absolute;
             right: 5%;
             top: 5%;
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 35cqw;
             font-weight: 700;
             color: transparent;
@@ -491,7 +528,7 @@
         .detail-content { position: relative; z-index: 1; }
 
         .detail-title {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 4rem;
             font-weight: 700;
             line-height: 1;
@@ -506,7 +543,7 @@
         }
 
         .detail-desc {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'KoPub Dotum', sans-serif;
             font-size: 1rem;
             line-height: 1.8;
             color: #aaa;
@@ -515,7 +552,7 @@
         }
 
         .view-project {
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 1rem;
             font-weight: 700;
             letter-spacing: 2px;
@@ -547,7 +584,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Oswald', sans-serif;
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
             font-size: 1.2rem;
             cursor: pointer;
             z-index: 10;
@@ -563,7 +600,7 @@
             position: absolute;
             bottom: 40px;
             left: 5%;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'KoPub Dotum', sans-serif;
             font-size: 0.75rem;
             font-weight: 700;
             letter-spacing: 5px;
@@ -641,112 +678,159 @@
                 <!-- OTHERS SECTION (독립된 아래 칸 영역) -->
                 <div class="others-section-container">
                     <hr class="section-divider" style="margin-top:0; margin-bottom:20px;">
-                    <h3 id="sec-others-title" style="font-family:'Oswald',sans-serif; font-size:1.5rem; color:var(--accent-red); margin-bottom:15px; text-transform:uppercase;">Others</h3>
+                    <h3 id="sec-others-title" style="font-family:'Oswald','KoPub Dotum',sans-serif; font-size:1.5rem; color:var(--accent-red); margin-bottom:15px; text-transform:uppercase;">Others</h3>
                     <div class="about-work-grid" id="others-work-list">
                         <!-- Others 프로젝트 동적 생성 -->
                     </div>
                 </div>
 
                 <!-- Left Column -->
-                <div class="about-left-col">
+                <div class="about-left-col" data-lang="en">
                     <section class="resume-section">
                         <h2 class="resume-section-title" id="sec-edu">Education</h2>
                         <div class="resume-item">
                             <div class="resume-item-header">
                                 <span class="resume-item-title">Seoul Institute of the Arts</span>
-                                <span class="resume-item-date">2023 - Present</span>
+                                <span class="resume-item-date">Feb 2026 – Present · Seoul, KR</span>
                             </div>
-                            <p class="resume-item-subtitle" id="edu-1-sub">Department of Film (B.F.A in School of Media Arts)</p>
-                            <ul class="resume-item-desc" id="edu-1-desc">
-                                <li><strong>Valedictorian:</strong> Graduated at the top of the department.</li>
-                                <li>Major: Film Production; Concentration: Directing and Editing</li>
-                                <li>Major Research: Developing a Feature-length Screenwriting</li>
-                                <li>Cumulative GPA 4.15/4.5</li>    
-                                <li>Awarded academic excellence scholarships (2024-2025).</li>
+                            <p class="resume-item-subtitle">School of Media Arts · Bachelor's Degree (1 year) · Expected Feb 2027</p>
+                            <ul class="resume-item-desc">
+                                <li>Major: School of Media Arts</li>
                             </ul>
                         </div>
                         <div class="resume-item">
                             <div class="resume-item-header">
-                                <span class="resume-item-title">RMIT University (Australia)</span>
-                                <span class="resume-item-date">2024</span>
+                                <span class="resume-item-title">Seoul Institute of the Arts</span>
+                                <span class="resume-item-date">Mar 2023 – Feb 2026 · Seoul, KR</span>
                             </div>
-                            <p class="resume-item-subtitle" id="edu-2-sub">Study Abroad Program</p>
-                            <ul class="resume-item-desc" id="edu-2-desc">
-                                <li>Led team as a group leader, fostering teamwork and cohesion.</li>
-                                <li>Directed, filmed, and edited music video "Bright & Dark Melbourne".</li>
-                                <li>Won 2nd place in University Student Video Contest during Language Training.</li>
+                            <p class="resume-item-subtitle">School of Film and Media Arts · Associate of Fine Arts (3 years)</p>
+                            <ul class="resume-item-desc">
+                                <li>Major: Film</li>
+                                <li>Cumulative GPA 4.15/4.5 (Ranked 1st in Department)</li>
+                                <li>Academic Merit Scholarships (4 Consecutive Semesters, 2024–2025)</li>
+                                <li>High Academic Honors (Ranked 3rd in Class, Fall 2025)</li>
                             </ul>
                         </div>
                     </section>
 
                     <section class="resume-section">
-                        <h2 class="resume-section-title" id="sec-film">Directorial Filmography</h2>
+                        <h2 class="resume-section-title" id="sec-film">Filmography</h2>
                         <div class="resume-item">
                             <div class="resume-item-header">
-                                <span class="resume-item-title">The Seventy Times Seven</span>
-                                <span class="resume-item-date">2025</span>
+                                <span class="resume-item-title">Seventy Times Seven</span>
+                                <span class="resume-item-date">Feb 2025 – Feb 2026 · Seoul, KR</span>
                             </div>
-                            <p class="resume-item-subtitle" id="film-1-sub">Director, Writer, VFX Editor (Graduation Film)</p>
-                            <p class="resume-item-desc" id="film-1-desc">Won 3rd place at the Seoul Institute of the Arts Graduation Film Festival.</p>
+                            <p class="resume-item-subtitle">Occult Thriller Short · Director, Writer, Editor, VFX, Storyboard</p>
+                            <ul class="resume-item-desc">
+                                <li>Won Grand Prize at the 9th Ulsan Short Film Festival</li>
+                                <li>Screened at the 30th Bucheon International Fantastic Film Festival (BIFAN), The Bioscope, the 21st University Film Festival of Korea, and CultureHub LA</li>
+                            </ul>
                         </div>
                         <div class="resume-item">
                             <div class="resume-item-header">
-                                <span class="resume-item-title">The Single Path for Ninja Series</span>
-                                <span class="resume-item-date">2024</span>
+                                <span class="resume-item-title">Single Path for Ninja</span>
+                                <span class="resume-item-date">Apr 2024 – Feb 2025 · Seoul, KR</span>
                             </div>
-                            <p class="resume-item-subtitle" id="film-2-sub">Director, Editor (B-movie series)</p>
+                            <p class="resume-item-subtitle">Period Action Short Series · Director, Writer, Editor, VFX, Storyboard</p>
+                            <ul class="resume-item-desc">
+                                <li>Earned student-vote funding after positive Season 1 reception, producing the school's first-ever series</li>
+                                <li>Screened at CultureHub NYC</li>
+                            </ul>
                         </div>
                         <div class="resume-item">
                             <div class="resume-item-header">
-                                <span class="resume-item-title">Jenga / FIFTY-TWO!</span>
-                                <span class="resume-item-date">2022</span>
+                                <span class="resume-item-title">Ignition</span>
+                                <span class="resume-item-date">Jan 2025 · Incheon, KR</span>
                             </div>
-                            <p class="resume-item-subtitle" id="film-3-sub">Director, Writer, Editor</p>
-                            <p class="resume-item-desc" id="film-3-desc">Officially selected for 10th Incheon Independent Film Festival.</p>
+                            <p class="resume-item-subtitle">Family Short · Storyboard Artist</p>
+                            <ul class="resume-item-desc">
+                                <li>Illustrated storyboards integrating 2D and 3D graphics</li>
+                                <li>Officially screened at the 13th Incheon Independent Film Festival</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">Film Editor & Crew</span>
+                                <span class="resume-item-date">2023 – 2026 · Seoul, KR</span>
+                            </div>
+                            <ul class="resume-item-desc">
+                                <li>Edited 14 short films, including Yangbap, an official selection at the 29th BIFAN</li>
+                                <li>Worked on numerous short film sets as script supervisor and data manager</li>
+                            </ul>
                         </div>
                     </section>
                 </div>
 
                 <!-- Right Column -->
-                <div class="about-right-col">
+                <div class="about-right-col" data-lang="en">
                     <section class="resume-section">
                         <h2 class="resume-section-title" id="sec-exp">Experience</h2>
                         <div class="resume-item">
                             <div class="resume-item-header">
-                                <span class="resume-item-title">Ohapjijol (Professional YouTube)</span>
-                                <span class="resume-item-date">2026</span>
+                                <span class="resume-item-title">Freelance Video Editor</span>
+                                <span class="resume-item-date">Feb 2023 – Aug 2026 · Seoul, KR</span>
                             </div>
-                            <p class="resume-item-subtitle">Freelance Video Editor</p>
+                            <ul class="resume-item-desc">
+                                <li>Edited and created motion graphics for The Gamdong university online lectures (100+ K-MOOC episodes)</li>
+                                <li>Edited AI band thriller No Encore, reaching 130K+ Instagram views in month 1</li>
+                                <li>Edited YouTube content including the beekeeper documentary Royal Spoon Kim Myeong-jin and the professionals' variety show Ohapjijol</li>
+                            </ul>
                         </div>
                         <div class="resume-item">
                             <div class="resume-item-header">
-                                <span class="resume-item-title">CultureHub New York</span>
-                                <span class="resume-item-date">2025</span>
+                                <span class="resume-item-title">CultureHub NYC</span>
+                                <span class="resume-item-date">Sep 2025 – Dec 2025 · New York, US</span>
                             </div>
-                            <p class="resume-item-subtitle" id="exp-2-sub">Film Production & Marketing Intern</p>
-                            <p class="resume-item-desc" id="exp-2-desc">Assisted in production workflows and cross-continental film marketing projects in USA.</p>
-                        </div>
-                        <div class="resume-item">
-                            <div class="resume-item-header">
-                                <span class="resume-item-title">Gamdong (Educational Tech)</span>
-                                <span class="resume-item-date">2023 - 2025</span>
-                            </div>
-                            <p class="resume-item-subtitle" id="exp-3-sub">Freelance Video Editor / Motion Designer</p>
-                            <p class="resume-item-desc" id="exp-3-desc">Produced K-MOOC video contents with advanced motion graphics.</p>
+                            <p class="resume-item-subtitle">Digital Marketing & Production Intern</p>
+                            <ul class="resume-item-desc">
+                                <li>Shot and edited promotional content, including interviews and end-of-year videos</li>
+                                <li>Filmed, edited, and archived live and stage productions for La MaMa Theatre</li>
+                            </ul>
                         </div>
                     </section>
 
                     <section class="resume-section">
-                        <h2 class="resume-section-title" id="sec-skills">Technical Skills</h2>
+                        <h2 class="resume-section-title" id="sec-training">Training</h2>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">AI Media Academy</span>
+                                <span class="resume-item-date">Aug 2026 – Nov 2026 · Seoul, KR</span>
+                            </div>
+                            <ul class="resume-item-desc">
+                                <li>Directed, wrote, and edited the AI short Dawn of Shinju (Sci-Fi Historical Action Short)</li>
+                                <li>Leveraged AICRON's multi-AI node canvas for full-pipeline asset generation, image/video editing, and high-resolution upscaling</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">RMIT University</span>
+                                <span class="resume-item-date">Aug 2024 · Melbourne, AU</span>
+                            </div>
+                            <p class="resume-item-subtitle">Scholarship Language Training</p>
+                            <ul class="resume-item-desc">
+                                <li>Planned, directed, shot, and edited Bright & Dark Melbourne (Excellence Award, Report Competition)</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="resume-section">
+                        <h2 class="resume-section-title" id="sec-skills">Skills</h2>
                         <div class="skills-tag-container">
-                            <span class="skill-tag highlight">Adobe After Effects</span>
-                            <span class="skill-tag highlight">Adobe Premiere Pro</span>
+                            <span class="skill-tag highlight">Premiere Pro</span>
+                            <span class="skill-tag highlight">After Effects</span>
                             <span class="skill-tag highlight">DaVinci Resolve</span>
                             <span class="skill-tag highlight">Photoshop</span>
+                            <span class="skill-tag highlight">Illustrator</span>
                             <span class="skill-tag">Clip Studio Paint</span>
-                            <span class="skill-tag">VFX Editing</span>
-                            <span class="skill-tag">Digital Drawing</span>
+                            <span class="skill-tag">AICRON</span>
+                            <span class="skill-tag">Suno</span>
+                            <span class="skill-tag">Topaz Video AI</span>
                         </div>
+                        <ul class="resume-item-desc" style="margin-top:20px;">
+                            <li>AI Tools: AICRON (Node-based Multi-AI Workflow), Suno, Topaz Video AI</li>
+                            <li>Develops storyboards and characters through digital drawing in Clip Studio Paint</li>
+                            <li id="skill-lang">Languages: Korean (native), English (intermediate proficiency)</li>
+                        </ul>
                         <p style="margin-top:20px; font-size: 0.8rem; color:#666; font-weight: 700;">
                             * Adobe Certified Professional in Video Design (Dec 2024)
                         </p>
@@ -757,7 +841,171 @@
 
                     <section class="resume-section" style="margin-top:40px;">
                         <h2 class="resume-section-title" id="sec-contact">Contact</h2>
-                        <p style="font-family:'Oswald'; font-size:1.1rem; color:white;">yjoo0303@gmail.com</p>
+                        <p style="font-family:'Oswald','KoPub Dotum',sans-serif; font-size:1.1rem; color:white;">yeonjookim.work@gmail.com</p>
+                        <p style="color:#777; margin-top:5px;">+82 10-4013-3863</p>
+                    </section>
+                </div>
+
+                <!-- ===== 한국어 버전 (KO 선택 시 표시) ===== -->
+                <!-- Left Column (KO) -->
+                <div class="about-left-col" data-lang="ko">
+                    <section class="resume-section">
+                        <h2 class="resume-section-title">학력</h2>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">서울예술대학교</span>
+                                <span class="resume-item-date">2026.02 – 현재 · 서울</span>
+                            </div>
+                            <p class="resume-item-subtitle">미디어 아트 스쿨 · 전공심화 학사과정 (1년) · 2027년 2월 졸업 예정</p>
+                            <ul class="resume-item-desc">
+                                <li>전공: 미디어 아트</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">서울예술대학교</span>
+                                <span class="resume-item-date">2023.03 – 2026.02 · 서울</span>
+                            </div>
+                            <p class="resume-item-subtitle">영화·미디어 아트 스쿨 · 전문학사 (3년)</p>
+                            <ul class="resume-item-desc">
+                                <li>전공: 영화</li>
+                                <li>누적 평점 4.15/4.5 (학과 수석)</li>
+                                <li>성적우수 장학금 4학기 연속 수혜 (2024–2025)</li>
+                                <li>성적 우수상 (학년 3등, 2025년 2학기)</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="resume-section">
+                        <h2 class="resume-section-title">필모그래피</h2>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">일흔 번씩 일곱 번</span>
+                                <span class="resume-item-date">2025.02 – 2026.02 · 서울</span>
+                            </div>
+                            <p class="resume-item-subtitle">오컬트 스릴러 단편 · 연출, 각본, 편집, VFX, 스토리보드</p>
+                            <ul class="resume-item-desc">
+                                <li>제9회 울산단편영화제 대상</li>
+                                <li>제30회 부천국제판타스틱영화제(BIFAN), The Bioscope, 제21회 대한민국대학영화제, CultureHub LA 상영</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">닌자외길</span>
+                                <span class="resume-item-date">2024.04 – 2025.02 · 서울</span>
+                            </div>
+                            <p class="resume-item-subtitle">사극 액션 단편 시리즈 · 연출, 각본, 편집, VFX, 스토리보드</p>
+                            <ul class="resume-item-desc">
+                                <li>시즌 1의 호평으로 학생 투표를 통해 제작 지원을 받아 교내 최초의 시리즈물 제작</li>
+                                <li>CultureHub NYC 상영</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">시동</span>
+                                <span class="resume-item-date">2025.01 · 인천</span>
+                            </div>
+                            <p class="resume-item-subtitle">가족 단편 · 스토리보드 아티스트</p>
+                            <ul class="resume-item-desc">
+                                <li>2D와 3D 그래픽을 결합한 스토리보드 작업</li>
+                                <li>제13회 인천독립영화제 공식 상영</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">영화 편집 및 스태프</span>
+                                <span class="resume-item-date">2023 – 2026 · 서울</span>
+                            </div>
+                            <ul class="resume-item-desc">
+                                <li>제29회 BIFAN 공식 초청작 〈양밥〉을 포함한 단편 영화 14편 편집</li>
+                                <li>다수의 단편 영화 현장에서 스크립터 및 데이터 매니저로 참여</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column (KO) -->
+                <div class="about-right-col" data-lang="ko">
+                    <section class="resume-section">
+                        <h2 class="resume-section-title">경력 사항</h2>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">프리랜서 영상 편집자</span>
+                                <span class="resume-item-date">2023.02 – 2026.08 · 서울</span>
+                            </div>
+                            <ul class="resume-item-desc">
+                                <li>감동(The Gamdong) 대학 온라인 강의 편집 및 모션그래픽 제작 (K-MOOC 100편 이상)</li>
+                                <li>AI 밴드 스릴러 〈노 앙코르!〉 편집, 공개 첫 달 인스타그램 조회수 13만 회 이상 달성</li>
+                                <li>양봉 다큐멘터리 '로열스푼 김명진', 전문가 버라이어티 '오합지졸' 등 유튜브 콘텐츠 편집</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">CultureHub NYC</span>
+                                <span class="resume-item-date">2025.09 – 2025.12 · 미국 뉴욕</span>
+                            </div>
+                            <p class="resume-item-subtitle">디지털 마케팅 & 프로덕션 인턴</p>
+                            <ul class="resume-item-desc">
+                                <li>인터뷰, 연말 영상 등 홍보 콘텐츠 촬영 및 편집</li>
+                                <li>La MaMa Theatre 라이브 및 무대 공연 촬영, 편집, 아카이빙</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="resume-section">
+                        <h2 class="resume-section-title">교육 및 연수</h2>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">AI 미디어 아카데미</span>
+                                <span class="resume-item-date">2026.08 – 2026.11 · 서울</span>
+                            </div>
+                            <p class="resume-item-subtitle">한국전파진흥협회(RAPA) 주최 · 방송미디어통신위원회 주관</p>
+                            <ul class="resume-item-desc">
+                                <li>AI 단편 영화 〈여명신주〉 (SF 사극 액션 단편) 연출, 각본, 편집</li>
+                                <li>AICRON의 멀티 AI 노드 캔버스를 활용해 에셋 생성부터 이미지·영상 편집, 고해상도 업스케일링까지 전 과정 제작</li>
+                            </ul>
+                        </div>
+                        <div class="resume-item">
+                            <div class="resume-item-header">
+                                <span class="resume-item-title">RMIT University</span>
+                                <span class="resume-item-date">2024.08 · 호주 멜버른</span>
+                            </div>
+                            <p class="resume-item-subtitle">해외연수 장학생 어학연수</p>
+                            <ul class="resume-item-desc">
+                                <li>〈빛과 어둠의 멜버른〉 기획, 연출, 촬영, 편집 (보고서 공모전 우수상)</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="resume-section">
+                        <h2 class="resume-section-title">보유 기술</h2>
+                        <div class="skills-tag-container">
+                            <span class="skill-tag highlight">Premiere Pro</span>
+                            <span class="skill-tag highlight">After Effects</span>
+                            <span class="skill-tag highlight">DaVinci Resolve</span>
+                            <span class="skill-tag highlight">Photoshop</span>
+                            <span class="skill-tag highlight">Illustrator</span>
+                            <span class="skill-tag">Clip Studio Paint</span>
+                            <span class="skill-tag">AICRON</span>
+                            <span class="skill-tag">Suno</span>
+                            <span class="skill-tag">Topaz Video AI</span>
+                        </div>
+                        <ul class="resume-item-desc" style="margin-top:20px;">
+                            <li>AI 툴: AICRON (노드 기반 멀티 AI 워크플로우), Suno, Topaz Video AI</li>
+                            <li>Clip Studio Paint 디지털 드로잉으로 스토리보드 및 캐릭터 개발</li>
+                            <li>언어: 한국어 (모국어), 영어 (중급)</li>
+                        </ul>
+                        <p style="margin-top:20px; font-size: 0.8rem; color:#666; font-weight: 700;">
+                            * Adobe 공인 전문가(ACP) – 비디오 디자인 (2024.12)
+                        </p>
+                        <p style="font-size: 0.72rem; color:#555; margin-top: 4px;">
+                            (Photoshop과 Premiere Pro 자격증을 모두 취득하여 수여)
+                        </p>
+                    </section>
+
+                    <section class="resume-section" style="margin-top:40px;">
+                        <h2 class="resume-section-title">연락처</h2>
+                        <p style="font-family:'Oswald','KoPub Dotum',sans-serif; font-size:1.1rem; color:white;">yeonjookim.work@gmail.com</p>
                         <p style="color:#777; margin-top:5px;">+82 10-4013-3863</p>
                     </section>
                 </div>
@@ -776,6 +1024,11 @@
             // ABOUT 버튼 및 하단 안내 문구 전환
             const openAboutBtn = document.getElementById('open-about');
             openAboutBtn.innerText = openAboutBtn.getAttribute(`data-${lang}`);
+            openAboutBtn.classList.toggle('lang-ko', lang === 'ko');
+
+            // About 이력 영역: data-lang="ko" / data-lang="en" 블록 중 선택한 언어만 표시
+            document.body.classList.toggle('lang-ko', lang === 'ko');
+            document.getElementById('close-about').innerText = (lang === 'ko') ? '닫기 X' : 'CLOSE X';
 
             const instructionEl = document.querySelector('.instruction');
             instructionEl.innerText = instructionEl.getAttribute(`data-${lang}`);
@@ -787,10 +1040,11 @@
             document.getElementById('sec-work').innerText = (lang === 'ko') ? '워크 아카이브' : 'Work Archive';
             document.getElementById('sec-work-desc').innerText = (lang === 'ko') ? '아래 프로젝트 카드를 클릭하시면 해당 상세 페이지 및 외부 링크로 연결됩니다.' : 'Click the project cards below to view details and external links.';
             document.getElementById('sec-others-title').innerText = (lang === 'ko') ? '기타 작품 (Others)' : 'Others';
-            document.getElementById('sec-edu').innerText = (lang === 'ko') ? '학력 및 연수' : 'Education';
-            document.getElementById('sec-film').innerText = (lang === 'ko') ? '주요 연출 필모그래피' : 'Directorial Filmography';
+            document.getElementById('sec-edu').innerText = (lang === 'ko') ? '학력' : 'Education';
+            document.getElementById('sec-film').innerText = (lang === 'ko') ? '필모그래피' : 'Filmography';
             document.getElementById('sec-exp').innerText = (lang === 'ko') ? '경력 사항' : 'Experience';
-            document.getElementById('sec-skills').innerText = (lang === 'ko') ? '보유 기술' : 'Technical Skills';
+            document.getElementById('sec-training').innerText = (lang === 'ko') ? '교육 및 연수' : 'Training';
+            document.getElementById('sec-skills').innerText = (lang === 'ko') ? '보유 기술' : 'Skills';
             document.getElementById('sec-contact').innerText = (lang === 'ko') ? '연락처' : 'Contact';
             document.getElementById('bio-pos').innerText = (lang === 'ko') ? '영화 감독, 작가, 편집 및 VFX 에디터' : 'Film Director, Writer, Editor & VFX Editor';
 
@@ -831,6 +1085,7 @@
         const projects = [
             { 
                 title: "PORT<span>FOLIO</span>", 
+                title_ko: "포트<span>폴리오</span>", 
                 num: "01", 
                 desc_en: "Portfolio PDF containing detailed project information", 
                 desc_ko: "프로젝트들의 세부 사항에 대해<br>확인 가능한 포트폴리오 PDF", 
@@ -840,54 +1095,60 @@
             },
             { 
                 title: "THE SEVENTY <span>TIMES SEVEN</span>", 
+                title_ko: "일흔 번씩 <span>일곱&nbsp;번</span>", 
                 num: "02", 
                 desc_en: "Director, Writer & VFX Editor <br><br>- Selected at Bucheon International Fantastic Film Festival <br>- Winner at Ulsan Short Film Festival <br>- Selected at The University Film Festival of Korea <br>- 3rd Place at Seoul Institute of the Arts Graduation Film Festival", 
-                desc_ko: "Director, Writer & VFX Editor <br><br>- 제 30회 부천국제판타스틱영화제 선정 <br>- 제 9회 울산단편영화제 수상 <br>- 제 21회 대한민국대학영화제 본선 진출 <br>- 남아프리카공화국 요하네스버그 The Biscope 특별상영 <br>- 제 44회 서울예술대학교 졸업영화제 장려상", 
+                desc_ko: "연출, 각본 & VFX <br><br>- 제 30회 부천국제판타스틱영화제 선정 <br>- 제 9회 울산단편영화제 대상 <br>- 제 21회 대한민국대학영화제 본선 진출 <br>- 남아프리카공화국 요하네스버그 The Biscope 특별상영 <br>- 제 44회 서울예술대학교 졸업영화제 장려상", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/004.jpg?raw=true", 
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/7.png?raw=true", 
                 link: "https://youtu.be/dvgelZNSYcU" 
             },
             { 
                 title: "NYU <span>INTERNSHIP</span>", 
+                title_ko: "뉴욕 <span>인턴십</span>", 
                 num: "03", 
                 desc_en: "Film Production & Marketing Intern <br><br>Worked at CultureHub NYC for 4 months", 
-                desc_ko: "Film Production & Marketing Intern <br><br> 2025년 8월부터 12월까지 4개월 간 CultureHub NYC에서 근무", 
+                desc_ko: "영화 제작 & 마케팅 인턴 <br><br> 2025년 8월부터 12월까지 4개월 간 CultureHub NYC에서 근무", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/007.jpg?raw=true", 
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/13.png?raw=true", 
                 link: "https://www.instagram.com/culturehub_org/" 
             },
             { 
                 title: "A SINGLE PATH <span>FOR NINJA</span>", 
+                title_ko: "닌자<span>외길</span>", 
                 num: "04", 
                 desc_en: "Director, Writer, Editor & VFX Editor <br><br>Historical, fantasy, B-movie ninja action", 
-                desc_ko: "Director, Writer, Editor & VFX Editor <br><br>사극, 판타지, B급, 닌자 액션물", 
+                desc_ko: "연출, 각본, 편집 & VFX <br><br>사극, 판타지, B급, 닌자 액션물", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/002.jpg?raw=true", 
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/3.png?raw=true", 
                 link: "https://www.youtube.com/watch?v=0PDi8czgHk8" 
             },
             { 
                 title: "A SINGLE PATH FOR NINJA <br><span>: FOR MY MASTER</span>", 
+                title_ko: "닌자외길 <br><span>: 스승을 위하여</span>", 
                 num: "05", 
                 desc_en: "Director, Writer, Editor & VFX Editor <br><br>First-ever college short film series", 
-                desc_ko: "Director, Writer, Editor & VFX Editor <br><br>교내 최초 단편 영화 시리즈물", 
+                desc_ko: "연출, 각본, 편집 & VFX <br><br>교내 최초 단편 영화 시리즈물", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/003.jpg?raw=true", 
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/5.png?raw=true", 
                 link: "https://youtu.be/3_uKMSnoWm4" 
             },
             { 
                 title: "DAWN OF<span> SHINJU</span>", 
+                title_ko: "여명<span>신주</span>", 
                 num: "06", 
                 desc_en: "Director, Editor & AI Artist <br><br>AI Short Film <br>AI Media Academy Graduation Project, <br>hosted by the Korea Radio Promotion Association (RAPA) <br>& organized by the Korea Communications Commission (KCC)", 
-                desc_ko: "Director, Editor & AI Artist <br><br>AI 단편 영화 <br>한국전파진흥협회(RAPA) 주최 & 방송미디어통신위원회 주관 AI 미디어 아카데미 수료작", 
+                desc_ko: "연출, 편집 & AI 아티스트 <br><br>AI 단편 영화 <br>한국전파진흥협회(RAPA) 주최 & 방송미디어통신위원회 주관 AI 미디어 아카데미 수료작", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/14.png?raw=true", 
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/15.png?raw=true", 
                 link: "https://drive.google.com/file/d/18MSD7ed3v-22ygM4PE_rj3k3rsCWrLIe/view?usp=drivesdk" 
             },
             { 
                 title: "BRIGHT & DARK <span>MELBOURNE</span>", 
+                title_ko: "빛과 어둠의 <span>멜버른</span>", 
                 num: "07", 
                 desc_en: "Director, D.O.P & Editor <br>RMIT University study abroad program", 
-                desc_ko: "Director, D.O.P & Editor <br>해외연수 장학생 선발 1개월 간 RMIT University 어학연수", 
+                desc_ko: "연출, 촬영 & 편집 <br>해외연수 장학생 선발 1개월 간 RMIT University 어학연수", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/006.jpg?raw=true", 
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/11.png?raw=true", 
                 link: "https://youtu.be/eZY3Bnikyt0" 
@@ -895,11 +1156,11 @@
         ];
 
         const otherProjects = [
-            { title: "YANGBAB", num: "Short Film", desc: "Editor", img: "https://github.com/yjoo0303/portfolio_images/blob/main/001.jpg?raw=true", link: "https://youtu.be/yATstOieM6w?si=WuqsckhqYkIqua3h" },
-            { title: "NO ENCORE!", num: "AI Short Form Series", desc: "Editor", img: "https://github.com/yjoo0303/portfolio_images/blob/main/002.jpg?raw=true", link: "https://www.instagram.com/no.encore.ai?utm_source=ig_web_button_share_sheet&srtk=ZDNlZDc0MzIxNw==" },
-            { title: "FIGHTING DOGS", num: "Short Film", desc: "Editor", img: "https://github.com/yjoo0303/portfolio_images/blob/main/003.jpg?raw=true", link: "https://youtu.be/u7YITXs-AtA?si=KcxOSQcgU0HBWZqG" },
-            { title: "CLONE", num: "Short Film", desc: "Editor", img: "https://github.com/yjoo0303/portfolio_images/blob/main/004.jpg?raw=true", link: "https://youtu.be/8oGYgg4p5Ac?si=qJouxQpCVSz62r_g" },
-            { title: "CINDERELLA OF TRASH PALACE", num: "Short Film", desc: "Editor", img: "https://github.com/yjoo0303/portfolio_images/blob/main/006.jpg?raw=true", link: "https://youtu.be/m-sRC5Ye8Ps" }
+            { title: "YANGBAB", title_ko: "양밥", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/001.jpg?raw=true", link: "https://youtu.be/yATstOieM6w?si=WuqsckhqYkIqua3h" },
+            { title: "NO ENCORE!", title_ko: "노 앙코르!", num: "AI Short Form Series", num_ko: "AI 숏폼 시리즈", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/002.jpg?raw=true", link: "https://www.instagram.com/no.encore.ai?utm_source=ig_web_button_share_sheet&srtk=ZDNlZDc0MzIxNw==" },
+            { title: "FIGHTING DOGS", title_ko: "투견", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/003.jpg?raw=true", link: "https://youtu.be/u7YITXs-AtA?si=KcxOSQcgU0HBWZqG" },
+            { title: "CLONE", title_ko: "복제인간", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/004.jpg?raw=true", link: "https://youtu.be/8oGYgg4p5Ac?si=qJouxQpCVSz62r_g" },
+            { title: "CINDERELLA OF TRASH PALACE", title_ko: "쓰레기 궁전의 신데렐라", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/006.jpg?raw=true", link: "https://youtu.be/m-sRC5Ye8Ps" }
         ];
 
         function init() {
@@ -1248,7 +1509,7 @@
             isZoomed = true;
             // 상세 페이지에는 detailImg 속성을 사용하도록 변경 (없으면 기본 img 사용)
             document.getElementById('detail-img').src = data.detailImg || data.img;
-            document.getElementById('detail-title').innerHTML = data.title;
+            document.getElementById('detail-title').innerHTML = (currentLang === 'ko' && data.title_ko) || data.title;
             document.getElementById('detail-num').innerText = data.num;
             document.getElementById('detail-desc').innerHTML = (currentLang === 'ko') ? data.desc_ko : data.desc_en;
             document.getElementById('detail-link').href = data.link || '#';
@@ -1280,7 +1541,7 @@
                 const descText = (currentLang === 'ko') ? proj.desc_ko : proj.desc_en;
                 card.innerHTML = `
                     <div class="about-work-num">[${proj.num}]</div>
-                    <div class="about-work-title">${proj.title}</div>
+                    <div class="about-work-title">${(currentLang === 'ko' && proj.title_ko) || proj.title}</div>
                     <div class="about-work-desc">${descText.split('<br>')[0]}</div>
                 `;
                 card.addEventListener('click', () => {
@@ -1297,9 +1558,9 @@
                 const card = document.createElement('div');
                 card.className = 'about-work-card';
                 card.innerHTML = `
-                    <div class="about-work-num">[${proj.num}]</div>
-                    <div class="about-work-title">${proj.title}</div>
-                    <div class="about-work-desc">${proj.desc}</div>
+                    <div class="about-work-num">[${(currentLang === 'ko' && proj.num_ko) || proj.num}]</div>
+                    <div class="about-work-title">${(currentLang === 'ko' && proj.title_ko) || proj.title}</div>
+                    <div class="about-work-desc">${(currentLang === 'ko' && proj.desc_ko) || proj.desc}</div>
                 `;
                 card.addEventListener('click', () => {
                     if(proj.link !== '#') {
