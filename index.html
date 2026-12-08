@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>YEONJOO ROLLING - CINEMATIC ARCHIVE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -337,10 +337,52 @@
             letter-spacing: 0.5px;
         }
 
+        /* 소개 상단 연락처 (Contact: 메일) */
+        .about-contact {
+            font-family: 'Inter', 'KoPub Dotum', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #777;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+        .about-contact #bio-contact-label {
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .about-contact a {
+            color: white;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            transition: border-color 0.3s;
+            user-select: text;
+        }
+        .about-contact a:hover { border-color: var(--accent-red); }
+
         /* About 이력: 선택한 언어 블록만 표시 (EN 기본, body.lang-ko 일 때 KO) */
         [data-lang="ko"] { display: none; }
         body.lang-ko [data-lang="ko"] { display: block; }
         body.lang-ko [data-lang="en"] { display: none; }
+
+        /* About 대제목 줄맞춤:
+           왼쪽/오른쪽 열의 틀을 없애고 섹션들을 바로 표의 칸으로 배치
+           → 학력 | 경력 사항, 필모그래피 | 교육 및 연수 가 같은 줄에서 시작 */
+        .about-container {
+            grid-auto-flow: dense;
+            row-gap: 30px;               /* 섹션 사이 세로 간격 */
+        }
+        body:not(.lang-ko) .about-left-col[data-lang="en"],
+        body:not(.lang-ko) .about-right-col[data-lang="en"],
+        body.lang-ko .about-left-col[data-lang="ko"],
+        body.lang-ko .about-right-col[data-lang="ko"] {
+            display: contents;
+        }
+        .about-left-col > .resume-section  { grid-column: 1; }
+        .about-right-col > .resume-section { grid-column: 2; }
+        /* 필모그래피(왼쪽 마지막 섹션)는 두 줄을 차지 → 오른쪽 보유 기술이 교육 및 연수 바로 아래로 */
+        .about-left-col > .resume-section:last-child { grid-row: span 2; }
 
         /* ===== 한글(KO)일 때만 적용되는 행간 =====
            한글은 영문보다 글자 높이가 커서 같은 행간이면 답답해 보여서 따로 넓힘.
@@ -608,7 +650,141 @@
             text-transform: uppercase;
             z-index: 100;
             pointer-events: none;
-            opacity: 0; 
+            opacity: 0;
+        }
+
+        /* ==================================================================
+           📱 모바일 / 세로 화면 (세로가 가로보다 4:3 이상 길 때: 휴대폰, 세로 태블릿)
+           PC 화면은 위 스타일 그대로, 여기 있는 값만 세로 화면에서 덮어씀
+           ================================================================== */
+        @media (max-aspect-ratio: 3/4) {
+            body { height: 100dvh; }
+
+            /* 16:9 틀 대신 화면 전체 사용 (잘리지 않게) */
+            #app-container {
+                width: 100vw;
+                height: 100dvh;
+                max-width: none;
+                max-height: none;
+            }
+
+            #canvas-container {
+                touch-action: none; /* 스와이프가 페이지 스크롤이 아니라 롤 회전으로 */
+                -webkit-mask-image: radial-gradient(ellipse at center 58%, rgba(0,0,0,1) 45%, rgba(0,0,0,0.05) 100%);
+                mask-image: radial-gradient(ellipse at center 58%, rgba(0,0,0,1) 45%, rgba(0,0,0,0.05) 100%);
+            }
+
+            /* 제목: 위쪽에 크게 */
+            .main-title {
+                top: calc(7% + env(safe-area-inset-top));
+                left: 6%;
+                font-size: 19cqw;   /* 모바일 제목 크기 */
+            }
+
+            /* ABOUT / KO·EN: 제목 바로 아래 (19cqw = 위 제목 크기) */
+            header {
+                top: calc(7% + env(safe-area-inset-top) + 19cqw * 1.8 + 22px);
+                left: calc(6% + 19cqw * 0.06);
+            }
+
+            .instruction {
+                left: 6%;
+                right: 6%;
+                bottom: calc(28px + env(safe-area-inset-bottom));
+                letter-spacing: 3px;
+                font-size: 0.65rem;
+                line-height: 1.6;
+            }
+
+            /* --- 상세 페이지: 이미지 위, 설명 아래로 쌓기 --- */
+            #detail-view {
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .detail-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 100%;
+            }
+            .detail-img-side {
+                flex: none;
+                height: 42dvh;
+            }
+            .detail-img-side::after {
+                box-shadow: inset 0 -60px 80px rgba(0,0,0,0.8);
+            }
+            .detail-info-side {
+                flex: 1;
+                height: auto;
+                padding: 36px 7% calc(48px + env(safe-area-inset-bottom));
+                justify-content: flex-start;
+                overflow: hidden;
+            }
+            .bg-number {
+                font-size: 48cqw;
+                top: 2%;
+            }
+            .detail-title {
+                font-size: 2.6rem;
+                letter-spacing: 0;
+            }
+            body.lang-ko .detail-title {
+                font-size: 2.2rem;
+                margin-bottom: 20px;
+            }
+            .detail-desc {
+                font-size: 0.92rem;
+                max-width: 100%;
+                margin-bottom: 36px;
+            }
+            .detail-close-btn {
+                position: fixed;
+                top: calc(16px + env(safe-area-inset-top));
+                right: 16px;
+                width: 44px;
+                height: 44px;
+            }
+
+            /* --- ABOUT: 한 줄(1단)로 쌓기 --- */
+            #about-view {
+                padding: calc(20px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom));
+                -webkit-overflow-scrolling: touch;
+            }
+            .about-header {
+                background: #050505;
+                padding: 6px 0 10px;
+            }
+            .about-container {
+                grid-template-columns: 1fr;
+                gap: 36px;
+                margin: 16px auto;
+            }
+            .about-container > *,
+            .about-left-col > .resume-section,
+            .about-right-col > .resume-section {
+                grid-column: 1 / -1 !important;
+                grid-row: auto !important;
+                min-width: 0;
+            }
+            .about-intro-box {
+                margin-bottom: 0;
+                padding-left: 18px;
+                border-left-width: 4px;
+            }
+            .about-name { font-size: 13cqw; }
+            .about-position { font-size: 0.95rem; }
+            .resume-section-title {
+                font-size: 1.9rem;
+                margin-bottom: 20px;
+            }
+            .resume-item-title { font-size: 1.05rem; }
+            .about-work-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+            .about-work-card { padding: 12px; }
+            .about-work-title { font-size: 0.95rem; }
+            .about-work-card:hover { transform: none; }
         }
     </style>
 </head>
@@ -661,6 +837,7 @@
                 <div class="about-intro-box">
                     <h1 class="about-name">Yeonjoo Kim</h1>
                     <p class="about-position" id="bio-pos">Film Director, Writer, Editor & VFX Editor</p>
+                    <p class="about-contact"><span id="bio-contact-label">Contact</span>: <a href="mailto:yeonjookim.work@gmail.com">yeonjookim.work@gmail.com</a></p>
                     <p style="margin-top:20px; color:#aaa; max-width: 600px;">
                         Was mich nicht umbringt, macht mich stärker 
                     </p>
@@ -838,12 +1015,6 @@
                             (Awarded upon earning both Photoshop and Premiere Pro certifications)
                         </p>
                     </section>
-
-                    <section class="resume-section" style="margin-top:40px;">
-                        <h2 class="resume-section-title" id="sec-contact">Contact</h2>
-                        <p style="font-family:'Oswald','KoPub Dotum',sans-serif; font-size:1.1rem; color:white;">yeonjookim.work@gmail.com</p>
-                        <p style="color:#777; margin-top:5px;">+82 10-4013-3863</p>
-                    </section>
                 </div>
 
                 <!-- ===== 한국어 버전 (KO 선택 시 표시) ===== -->
@@ -856,9 +1027,9 @@
                                 <span class="resume-item-title">서울예술대학교</span>
                                 <span class="resume-item-date">2026.02 – 현재 · 서울</span>
                             </div>
-                            <p class="resume-item-subtitle">미디어 아트 스쿨 · 전공심화 학사과정 (1년) · 2027년 2월 졸업 예정</p>
+                            <p class="resume-item-subtitle">서울예술대학교 학사학위전공심화과정 미디어창작학부 (1년) 졸업 예정 · 2027년 2월 졸업 예정</p>
                             <ul class="resume-item-desc">
-                                <li>전공: 미디어 아트</li>
+                                <li>전공: 미디어 창작</li>
                             </ul>
                         </div>
                         <div class="resume-item">
@@ -866,12 +1037,12 @@
                                 <span class="resume-item-title">서울예술대학교</span>
                                 <span class="resume-item-date">2023.03 – 2026.02 · 서울</span>
                             </div>
-                            <p class="resume-item-subtitle">영화·미디어 아트 스쿨 · 전문학사 (3년)</p>
+                            <p class="resume-item-subtitle">서울예술대학교 전문학사 영상학부 영화과 수석 졸업 (3년)</p>
                             <ul class="resume-item-desc">
                                 <li>전공: 영화</li>
                                 <li>누적 평점 4.15/4.5 (학과 수석)</li>
                                 <li>성적우수 장학금 4학기 연속 수혜 (2024–2025)</li>
-                                <li>성적 우수상 (학년 3등, 2025년 2학기)</li>
+                                <li>학부학년우수상 (학년 3등, 2025년 2학기)</li>
                             </ul>
                         </div>
                     </section>
@@ -934,9 +1105,9 @@
                                 <span class="resume-item-date">2023.02 – 2026.08 · 서울</span>
                             </div>
                             <ul class="resume-item-desc">
-                                <li>감동(The Gamdong) 대학 온라인 강의 편집 및 모션그래픽 제작 (K-MOOC 100편 이상)</li>
-                                <li>AI 밴드 스릴러 〈노 앙코르!〉 편집, 공개 첫 달 인스타그램 조회수 13만 회 이상 달성</li>
-                                <li>양봉 다큐멘터리 '로열스푼 김명진', 전문가 버라이어티 '오합지졸' 등 유튜브 콘텐츠 편집</li>
+                                <li>감동공장 대학 온라인 강의 편집 및 모션그래픽 제작 (K-MOOC 100편 이상)</li>
+                                <li>AI 밴드 스릴러 〈노앙코르!〉 편집, 공개 첫 달 인스타그램 조회수 13만 회 이상 달성</li>
+                                <li>양봉 다큐멘터리 '로열수저 김명진', 전문가 버라이어티 '오합지졸' 등 유튜브 콘텐츠 편집</li>
                             </ul>
                         </div>
                         <div class="resume-item">
@@ -1002,12 +1173,6 @@
                             (Photoshop과 Premiere Pro 자격증을 모두 취득하여 수여)
                         </p>
                     </section>
-
-                    <section class="resume-section" style="margin-top:40px;">
-                        <h2 class="resume-section-title">연락처</h2>
-                        <p style="font-family:'Oswald','KoPub Dotum',sans-serif; font-size:1.1rem; color:white;">yeonjookim.work@gmail.com</p>
-                        <p style="color:#777; margin-top:5px;">+82 10-4013-3863</p>
-                    </section>
                 </div>
             </div>
         </div>
@@ -1045,7 +1210,7 @@
             document.getElementById('sec-exp').innerText = (lang === 'ko') ? '경력 사항' : 'Experience';
             document.getElementById('sec-training').innerText = (lang === 'ko') ? '교육 및 연수' : 'Training';
             document.getElementById('sec-skills').innerText = (lang === 'ko') ? '보유 기술' : 'Skills';
-            document.getElementById('sec-contact').innerText = (lang === 'ko') ? '연락처' : 'Contact';
+            document.getElementById('bio-contact-label').innerText = (lang === 'ko') ? '연락처' : 'Contact';
             document.getElementById('bio-pos').innerText = (lang === 'ko') ? '영화 감독, 작가, 편집 및 VFX 에디터' : 'Film Director, Writer, Editor & VFX Editor';
 
             // Work Archive 및 Others 리스트 다시 렌더링하여 언어 반영
@@ -1079,8 +1244,36 @@
         const FRAME_WIDTH = CIRCUMFERENCE / ITEM_COUNT;
         const STRIP_HEIGHT = FRAME_WIDTH * 0.75; 
 
-        const BASE_X = 18;
-        const BASE_Y = -8;
+        // 롤 위치: 가로 화면(PC)은 오른쪽 아래, 세로 화면(모바일)은 applyLayout()에서 가운데로 바뀜
+        let BASE_X = 18;
+        let BASE_Y = -8;
+
+        // 터치(모바일) 상태
+        const isTouchDevice = window.matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+        let touchLastX = 0, touchLastY = 0, touchMoved = false;
+        let touchVelocity = 0, touchLastTime = 0, lastSwipeEnd = 0;
+
+        // 화면 비율에 맞게 카메라 거리와 롤 위치를 정함
+        function applyLayout() {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+
+            if (camera.aspect <= 0.75) {  // CSS의 max-aspect-ratio: 3/4 와 같은 기준
+                // 세로 화면: 롤(지름 약 40)이 화면 폭에 다 들어오도록 카메라를 뒤로 뺌
+                const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+                camera.position.z = Math.max(60, 40 / (2 * halfTan * camera.aspect));
+                const visibleH = 2 * camera.position.z * halfTan;
+                BASE_X = 0;
+                BASE_Y = -visibleH * 0.07;   // 롤 세로 위치 (숫자를 키우면 더 아래로)
+            } else {
+                camera.position.z = 60;
+                BASE_X = 18;
+                BASE_Y = -8;
+            }
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
 
         const projects = [
             { 
@@ -1157,7 +1350,7 @@
 
         const otherProjects = [
             { title: "YANGBAB", title_ko: "양밥", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/001.jpg?raw=true", link: "https://youtu.be/yATstOieM6w?si=WuqsckhqYkIqua3h" },
-            { title: "NO ENCORE!", title_ko: "노 앙코르!", num: "AI Short Form Series", num_ko: "AI 숏폼 시리즈", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/002.jpg?raw=true", link: "https://www.instagram.com/no.encore.ai?utm_source=ig_web_button_share_sheet&srtk=ZDNlZDc0MzIxNw==" },
+            { title: "NO ENCORE!", title_ko: "노앙코르!", num: "AI Short Form Series", num_ko: "AI 숏폼 시리즈", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/002.jpg?raw=true", link: "https://www.instagram.com/no.encore.ai?utm_source=ig_web_button_share_sheet&srtk=ZDNlZDc0MzIxNw==" },
             { title: "FIGHTING DOGS", title_ko: "투견", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/003.jpg?raw=true", link: "https://youtu.be/u7YITXs-AtA?si=KcxOSQcgU0HBWZqG" },
             { title: "CLONE", title_ko: "복제인간", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/004.jpg?raw=true", link: "https://youtu.be/8oGYgg4p5Ac?si=qJouxQpCVSz62r_g" },
             { title: "CINDERELLA OF TRASH PALACE", title_ko: "쓰레기 궁전의 신데렐라", num: "Short Film", num_ko: "단편 영화", desc: "Editor", desc_ko: "편집", img: "https://github.com/yjoo0303/portfolio_images/blob/main/006.jpg?raw=true", link: "https://youtu.be/m-sRC5Ye8Ps" }
@@ -1179,6 +1372,15 @@
             
             renderer.toneMapping = THREE.NoToneMapping;
             container.appendChild(renderer.domElement);
+            applyLayout();
+
+            // 터치 기기에서는 안내 문구를 '스와이프'로
+            if (isTouchDevice) {
+                const ins = document.querySelector('.instruction');
+                ins.setAttribute('data-ko', '스와이프하고 탭하여 아카이브 탐색');
+                ins.setAttribute('data-en', 'Swipe and tap to explore the archive');
+                ins.innerText = ins.getAttribute(`data-${currentLang}`);
+            }
 
             const ambient = new THREE.AmbientLight(0xffffff, 1.0); 
             scene.add(ambient);
@@ -1477,6 +1679,7 @@
 
             window.addEventListener('click', (e) => {
                 if (isDragging || isZoomed || isIntro) return;
+                if (Date.now() - lastSwipeEnd < 400) return; // 스와이프 직후의 터치는 클릭으로 치지 않음
                 
                 const rect = container.getBoundingClientRect();
                 mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1494,11 +1697,55 @@
             document.getElementById('close-detail').addEventListener('click', hideDetail);
             
             window.addEventListener('resize', () => {
-                const width = container.clientWidth;
-                const height = container.clientHeight;
-                camera.aspect = width / height;
-                camera.updateProjectionMatrix();
-                renderer.setSize(width, height);
+                applyLayout();
+                if (!isIntro) {
+                    reelGroup.position.x = BASE_X;
+                    if (isZoomed) reelGroup.position.y = BASE_Y;
+                }
+            });
+
+            // ===== 모바일: 손가락으로 위아래/좌우 스와이프하면 롤이 돌아감 =====
+            container.addEventListener('touchstart', (e) => {
+                if (isZoomed || isIntro || e.touches.length !== 1) return;
+                const t = e.touches[0];
+                touchLastX = t.clientX;
+                touchLastY = t.clientY;
+                touchLastTime = performance.now();
+                touchMoved = false;
+                touchVelocity = 0;
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if (isZoomed || isIntro || e.touches.length !== 1) return;
+                e.preventDefault(); // 페이지가 같이 끌려가거나 새로고침되지 않게
+                const t = e.touches[0];
+                const dx = t.clientX - touchLastX;
+                const dy = t.clientY - touchLastY;
+                if (Math.abs(dx) + Math.abs(dy) > 2) touchMoved = true;
+
+                // 위로 쓸면 마우스 휠을 아래로 굴린 것과 같은 방향
+                const delta = (dx + dy) * 0.008;  // 감도 (키우면 더 많이 돌아감)
+                targetRotation += delta;
+
+                const now = performance.now();
+                const dt = Math.max(now - touchLastTime, 1);
+                touchVelocity = touchVelocity * 0.6 + (delta / dt) * 0.4;
+                touchLastTime = now;
+                touchLastX = t.clientX;
+                touchLastY = t.clientY;
+            }, { passive: false });
+
+            container.addEventListener('touchend', () => {
+                if (touchMoved) {
+                    // 손을 뗀 뒤에도 조금 더 굴러가는 관성
+                    if (performance.now() - touchLastTime < 100) {
+                        targetRotation += touchVelocity * 250;
+                    }
+                    lastSwipeEnd = Date.now();
+                }
+                touchMoved = false;
+                targetScale = 0.75;
+                document.querySelector('.main-title').classList.remove('behind-canvas');
             });
 
             document.getElementById('open-about').addEventListener('click', showAbout);
@@ -1594,9 +1841,18 @@
             });
         }
 
+        // ===== 자동 회전 (전시용) =====
+        // 아무도 만지지 않아도 롤이 아주 천천히 돌아감. 스크롤/스와이프하면 그 위에 더해짐.
+        const AUTO_ROTATE_SPEED = 0.04;   // 1초에 도는 양 (0.04 ≈ 한 바퀴에 약 2분 40초). 0이면 멈춤, 키우면 빨라짐
+        let lastFrameTime = performance.now();
+
         function animate() {
             requestAnimationFrame(animate);
+            const now = performance.now();
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.1); // 탭 전환 후 한꺼번에 튀지 않게
+            lastFrameTime = now;
             if (!isZoomed && !isIntro) {
+                if (!isDragging) targetRotation -= AUTO_ROTATE_SPEED * dt;
                 currentRotation += (targetRotation - currentRotation) * 0.085;
                 reelGroup.rotation.y = currentRotation;
                 
