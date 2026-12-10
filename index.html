@@ -653,6 +653,103 @@
             opacity: 0;
         }
 
+        /* --- 📑 포트폴리오 장표 뷰어 --- */
+        #slide-view {
+            position: absolute;
+            inset: 0;
+            z-index: 400;
+            display: none;
+            opacity: 0;
+            background: #000;
+        }
+        .slide-topbar {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 3;
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0));
+            pointer-events: none;
+        }
+        .slide-counter {
+            font-family: 'Oswald', 'KoPub Dotum', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #777;
+        }
+        .slide-counter #slide-cur { color: white; }
+        .slide-close {
+            width: 44px; height: 44px;
+            background: var(--accent-red);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: background 0.3s, color 0.3s;
+        }
+        .slide-close:hover { background: white; color: var(--accent-red); }
+        .slide-stage {
+            position: absolute;
+            inset: 64px 72px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .slide-stage img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            box-shadow: 0 10px 60px rgba(0,0,0,0.8);
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        /* 세로로 긴 페이지(1번 장)는 폭에 맞추고 위아래로 스크롤 */
+        .slide-stage.tall {
+            align-items: flex-start;
+            overflow-y: auto;
+        }
+        .slide-stage.tall img {
+            max-height: none;
+            width: min(100%, 1000px);
+        }
+        .slide-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 56px; height: 96px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            font-size: 3.5rem;
+            line-height: 1;
+            cursor: pointer;
+            z-index: 3;
+            transition: color 0.3s;
+        }
+        .slide-nav:hover { color: var(--accent-red); }
+        .slide-nav:disabled { opacity: 0.15; cursor: default; }
+        .slide-prev { left: 8px; }
+        .slide-next { right: 8px; }
+        .slide-progress {
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 3px;
+            background: rgba(255,255,255,0.08);
+        }
+        .slide-progress-bar {
+            height: 100%;
+            width: 0;
+            background: var(--accent-red);
+            transition: width 0.3s ease;
+        }
+
         /* ==================================================================
            📱 모바일 / 세로 화면 (세로가 가로보다 4:3 이상 길 때: 휴대폰, 세로 태블릿)
            PC 화면은 위 스타일 그대로, 여기 있는 값만 세로 화면에서 덮어씀
@@ -785,6 +882,11 @@
             .about-work-card { padding: 12px; }
             .about-work-title { font-size: 0.95rem; }
             .about-work-card:hover { transform: none; }
+
+            /* 장표 뷰어: 화살표는 작게, 장표는 화면 폭 가득 (좌우로 스와이프해서 넘김) */
+            .slide-topbar { padding: env(safe-area-inset-top) 16px 0; height: calc(64px + env(safe-area-inset-top)); }
+            .slide-stage { inset: calc(64px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)); }
+            .slide-nav { width: 40px; height: 72px; font-size: 2.4rem; top: auto; bottom: calc(24px + env(safe-area-inset-bottom)); transform: none; }
         }
     </style>
 </head>
@@ -824,6 +926,20 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- --- 📑 포트폴리오 장표 뷰어 --- -->
+        <div id="slide-view" aria-hidden="true">
+            <div class="slide-topbar">
+                <div class="slide-counter"><span id="slide-cur">01</span> / <span id="slide-total">23</span></div>
+                <div class="slide-close" id="close-slides">✕</div>
+            </div>
+            <div class="slide-stage" id="slide-stage">
+                <img id="slide-img" src="" alt="Portfolio page">
+            </div>
+            <button class="slide-nav slide-prev" id="slide-prev" aria-label="Previous">‹</button>
+            <button class="slide-nav slide-next" id="slide-next" aria-label="Next">›</button>
+            <div class="slide-progress"><div class="slide-progress-bar" id="slide-bar"></div></div>
         </div>
 
         <!-- --- 📄 RESUME-BASED ABOUT VIEW --- -->
@@ -1284,7 +1400,9 @@
                 desc_ko: "프로젝트들의 세부 사항에 대해<br>확인 가능한 포트폴리오 PDF", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/001.jpg?raw=true", // 필름 롤에 나오는 썸네일 이미지
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/001.jpg?raw=true", // 우측 상세 페이지에 나오는 이미지 (원하시는 대로 따로 변경 가능)
-                link: "https://drive.google.com/file/d/1MTBReXwacn95_ALHYP4ev-lGaxU9X60X/view?usp=sharing" 
+                link: "https://drive.google.com/file/d/1y_FqrBYn11TJEliKAB9Bl8PAB4fYtJ5O/view?usp=sharing",
+                // WATCHING PROJECT를 누르면 외부 링크 대신 사이트 안에서 포트폴리오 장표(portfolio/p01.jpg ~ p23.jpg)를 보여줌
+                slides: { folder: "portfolio", count: 23 }
             },
             { 
                 title: "THE SEVENTY <span>TIMES SEVEN</span>", 
@@ -1334,7 +1452,7 @@
                 desc_ko: "연출, 편집 & AI 아티스트 <br><br>AI 단편 영화 <br>한국전파진흥협회(RAPA) 주최 & 방송미디어통신위원회 주관 AI 미디어 아카데미 수료작", 
                 img: "https://github.com/yjoo0303/portfolio_images/blob/main/14.png?raw=true", 
                 detailImg: "https://github.com/yjoo0303/portfolio_images/blob/main/15.png?raw=true", 
-                link: "https://drive.google.com/file/d/18MSD7ed3v-22ygM4PE_rj3k3rsCWrLIe/view?usp=drivesdk" 
+                link: "https://youtu.be/b20Bt34Lzq8" 
             },
             { 
                 title: "BRIGHT & DARK <span>MELBOURNE</span>", 
@@ -1695,6 +1813,7 @@
             });
 
             document.getElementById('close-detail').addEventListener('click', hideDetail);
+            setupSlideViewer();
             
             window.addEventListener('resize', () => {
                 applyLayout();
@@ -1752,6 +1871,73 @@
             document.getElementById('close-about').addEventListener('click', hideAbout);
         }
 
+        // ===== 📑 포트폴리오 장표 뷰어 =====
+        let slideSet = null, slideIndex = 0;
+        const slideSrc = (i) => `${slideSet.folder}/p${String(i + 1).padStart(2, '0')}.jpg`;
+
+        function showSlide(i) {
+            slideIndex = Math.max(0, Math.min(slideSet.count - 1, i));
+            const img = document.getElementById('slide-img');
+            const stage = document.getElementById('slide-stage');
+            img.onload = () => {
+                stage.classList.toggle('tall', img.naturalHeight > img.naturalWidth * 1.2);
+                stage.scrollTop = 0;
+            };
+            img.src = slideSrc(slideIndex);
+            gsap.fromTo(img, { opacity: 0.4 }, { opacity: 1, duration: 0.35, ease: "power2.out" });
+            document.getElementById('slide-cur').innerText = String(slideIndex + 1).padStart(2, '0');
+            document.getElementById('slide-total').innerText = String(slideSet.count).padStart(2, '0');
+            document.getElementById('slide-bar').style.width = ((slideIndex + 1) / slideSet.count * 100) + '%';
+            document.getElementById('slide-prev').disabled = slideIndex === 0;
+            document.getElementById('slide-next').disabled = slideIndex === slideSet.count - 1;
+            // 앞뒤 장 미리 불러오기
+            [slideIndex - 1, slideIndex + 1].forEach(j => {
+                if (j >= 0 && j < slideSet.count) { const pre = new Image(); pre.src = slideSrc(j); }
+            });
+        }
+
+        function openSlides(set) {
+            slideSet = set;
+            const sv = document.getElementById('slide-view');
+            sv.style.display = 'block';
+            sv.setAttribute('aria-hidden', 'false');
+            showSlide(0);
+            gsap.to(sv, { opacity: 1, duration: 0.5, ease: "power2.out" });
+        }
+
+        function closeSlides() {
+            const sv = document.getElementById('slide-view');
+            gsap.to(sv, { opacity: 0, duration: 0.4, onComplete: () => {
+                sv.style.display = 'none';
+                sv.setAttribute('aria-hidden', 'true');
+                slideSet = null;
+            } });
+        }
+
+        function setupSlideViewer() {
+            document.getElementById('close-slides').addEventListener('click', closeSlides);
+            document.getElementById('slide-prev').addEventListener('click', () => showSlide(slideIndex - 1));
+            document.getElementById('slide-next').addEventListener('click', () => showSlide(slideIndex + 1));
+
+            // 키보드: ← → 넘기기, Esc 닫기
+            window.addEventListener('keydown', (e) => {
+                if (!slideSet) return;
+                if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(slideIndex + 1); }
+                else if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(slideIndex - 1); }
+                else if (e.key === 'Escape') closeSlides();
+            });
+
+            // 모바일: 좌우 스와이프로 넘기기 (위아래는 긴 페이지 스크롤)
+            const stage = document.getElementById('slide-stage');
+            let sx = 0, sy = 0;
+            stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+            stage.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].clientX - sx;
+                const dy = e.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) showSlide(slideIndex + (dx < 0 ? 1 : -1));
+            });
+        }
+
         function showDetail(data) {
             isZoomed = true;
             // 상세 페이지에는 detailImg 속성을 사용하도록 변경 (없으면 기본 img 사용)
@@ -1759,7 +1945,17 @@
             document.getElementById('detail-title').innerHTML = (currentLang === 'ko' && data.title_ko) || data.title;
             document.getElementById('detail-num').innerText = data.num;
             document.getElementById('detail-desc').innerHTML = (currentLang === 'ko') ? data.desc_ko : data.desc_en;
-            document.getElementById('detail-link').href = data.link || '#';
+            const detailLink = document.getElementById('detail-link');
+            if (data.slides) {
+                // 장표 뷰어로 열기 (새 탭 X)
+                detailLink.href = '#';
+                detailLink.removeAttribute('target');
+                detailLink.onclick = (e) => { e.preventDefault(); openSlides(data.slides); };
+            } else {
+                detailLink.href = data.link || '#';
+                detailLink.setAttribute('target', '_blank');
+                detailLink.onclick = null;
+            }
 
             const dv = document.getElementById('detail-view');
             dv.style.display = 'block';
